@@ -36,6 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
+  verification: { google: "kEVY_-7JfBOWxEJHCCwUCXXfGoFh8s56dpbR1HTME0A" },
 };
 
 export const viewport: Viewport = {
