@@ -146,6 +146,23 @@ Every save refreshes the storefront cache, so changes show up immediately.
 | Responsive check 320 / 375 / 430 / 768 px | ✅ no horizontal overflow |
 | Production smoke test (home, category, product, search, offers, bridal, brands, cart, checkout, content page, sitemap, robots, search API, 404, admin redirect) | ✅ |
 
+### Performance and SEO (PageSpeed Insights, mobile, 4 Dec 2026)
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- |
+| Home | 98 | 100 | 100 | 100 |
+| Product | 96 | 100 | 100 | 100 |
+| Category | 94 | 100 | 100 | 100 |
+
+The following are in place:
+- **Open Graph cards:** branded 1200×630 PNG cards for every public page type (home, products, categories, brands, offers, bridal packages, content pages). Pages without their own card use the site card.
+- **Structured data:** Organization/Store, WebSite search, Product/Offer, ItemList, BreadcrumbList and FAQPage.
+- **AI crawlers:** `/llms.txt`, and robots.txt allows AI search crawlers.
+- **Search Console:** ownership verified and the sitemap submitted.
+- **Missing pages:** return a real HTTP 404.
+
+The plan and the full details are in `docs/PERFORMANCE_SEO_PLAN.md`.
+
 ## 10. Deployment status
 
 The site is deployed to production on Vercel from GitHub `main`, and every push redeploys automatically. Environment variables are set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`. Details are in `docs/DEPLOYMENT.md`.
