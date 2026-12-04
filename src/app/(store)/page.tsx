@@ -129,7 +129,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10 pb-4 sm:space-y-14">
-      <div className="container-page pt-3 sm:pt-5">
+      <div>
         <h1 className="sr-only">عاشور — اسمنا ضمان: أجهزة كهربائية وأدوات منزلية</h1>
         <HeroCarousel banners={hero} firstSvg={firstSvg} />
       </div>

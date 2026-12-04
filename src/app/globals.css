@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Wide landscape screens (tablet landscape and up): hero uses the side-by-side / full-bleed photo layouts. */
+@custom-variant wide (@media (width >= 48rem) and (orientation: landscape));
+
 /* ============================================================
    Ashour design tokens — see docs/DESIGN_SYSTEM.md
    Charcoal + champagne gold (logo), navy (team identity),
