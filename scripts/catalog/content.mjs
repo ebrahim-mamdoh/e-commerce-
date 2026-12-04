@@ -72,7 +72,7 @@ export const bridalPackages = [
 ];
 
 export const banners = [
-  { placement: "hero", sort_order: 1, theme: "dark", eyebrow: "مؤسسة عاشور — اسمنا ضمان", title: "أكتر من 50 سنة بنجهّز بيوت مصر", subtitle: "أجهزة كهربائية وأدوات منزلية من أكبر الماركات، وخدمة تعرفها من زمان.", cta_label: "تسوق الأجهزة الكبيرة", cta_href: "/category/large-appliances", image_url: "/catalog/banner-home.svg" },
+  { placement: "hero", sort_order: 1, theme: "dark", eyebrow: "مؤسسة عاشور — اسمنا ضمان", title: "أكتر من 50 سنة بنجهّز بيوت مصر", subtitle: "أجهزة كهربائية وأدوات منزلية من أكبر الماركات، وخدمة تعرفها من زمان.", cta_label: "تسوق الأجهزة الكبيرة", cta_href: "/category/large-appliances", image_url: "/hero/ashour-team.jpg" },
   { placement: "hero", sort_order: 2, theme: "red", eyebrow: "يبدأ أول يناير", title: "مهرجان عاشور السنوي للخصومات", subtitle: "خصومات وهدايا على الأجهزة الكهربائية والأدوات المنزلية — جهّز قائمتك من دلوقتي وتابع التفاصيل أول بأول.", cta_label: "شوف العروض", cta_href: "/offers", image_url: "/catalog/banner-festival.svg" },
   { placement: "hero", sort_order: 3, theme: "gold", eyebrow: "جهاز العروسة", title: "جهاز العروسة كامل من مكان واحد", subtitle: "باقات جاهزة تقدري تعدّليها على ذوقك وميزانيتك، من الثلاجة لصواني التقديم.", cta_label: "اكتشفي الباقات", cta_href: "/bridal", image_url: "/catalog/banner-bridal.svg" },
   { placement: "hero", sort_order: 4, theme: "navy", eyebrow: "التكييف", title: "تكييفات لكل مساحة", subtitle: "سبليت عادي وإنفرتر، بارد فقط وبارد/ساخن — من كاريير وشارب وميديا ويونيون إير وغيرهم.", cta_label: "تسوق التكييفات", cta_href: "/category/split-ac", image_url: "/catalog/ac-split-white.svg" },

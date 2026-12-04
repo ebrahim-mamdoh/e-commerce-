@@ -234,7 +234,8 @@ All of these are done from **https://ashour-store.vercel.app/admin** after signi
 - You can also paste an existing image URL.
 - Recommended sizes:
   - products: square, ≥ 1000 px, plain light background;
-  - hero banners: about 1600 × 700.
+  - hero banners: a **photo** (JPG/PNG/WebP), ideally 2400 px or wider at about 3:2, gets the full-height photo layout. The photo fills the slide and is anchored to the bottom, so keep people in the lower two-thirds. The text sits top-right over a dark overlay. An **SVG illustration** keeps the split layout (text and illustration side by side).
+  - The first hero slide currently uses the team photo in front of the shop (`public/hero/ashour-team.jpg`). It was upscaled 2× from the 1280 px original. For sharper results, upload the photographer's original file.
 
 ### Manage orders
 1. **الطلبات**: filter by status or search by order number, name or phone.
