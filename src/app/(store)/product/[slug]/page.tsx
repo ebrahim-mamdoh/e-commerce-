@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   const p = data.product;
   const title = `${p.name_ar}${p.model ? ` — ${p.model}` : ""}`;
   const lead = p.short_description ? `${p.short_description}. ` : "";
-  return pageMeta({
+  return pageMeta({ ownImage: true,
     title,
     description: `${p.name_ar} من ${brandLabel(p)} بسعر ${formatPrice(p.price)} في عاشور. ${lead}الدفع عند الاستلام.`.slice(0, 300),
     path: `/product/${p.slug}`,

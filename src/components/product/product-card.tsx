@@ -5,7 +5,7 @@ import type { ProductCard as ProductCardType } from "@/lib/types";
 import { brandLabel, primaryImage, stockOf, toCartPayload } from "@/lib/product";
 import { cn, discountPercent } from "@/lib/utils";
 import { Price } from "./price";
-import { AddToCartButton, CompareButton, WishlistButton } from "./product-actions";
+import { CardActions } from "./product-actions";
 
 export function ProductCard({ product, priority = false, className }: { product: ProductCardType; priority?: boolean; className?: string }) {
   const off = discountPercent(product.price, product.compare_at_price);
@@ -37,10 +37,6 @@ export function ProductCard({ product, priority = false, className }: { product:
           {product.is_best_seller && !product.is_new && (
             <span className="rounded-md bg-gold-500 px-2 py-0.5 text-xs font-semibold text-ink-950">الأكثر مبيعًا</span>
           )}
-        </div>
-        <div className="absolute end-2 top-2 flex flex-col gap-1.5">
-          <WishlistButton payload={payload} />
-          <CompareButton payload={payload} className="max-sm:hidden" />
         </div>
       </div>
 
@@ -76,9 +72,7 @@ export function ProductCard({ product, priority = false, className }: { product:
             {stock.label}
           </p>
         </div>
-        <div className="relative z-10 pt-1.5">
-          <AddToCartButton payload={payload} size="sm" label="أضف للسلة" />
-        </div>
+        <CardActions payload={payload} />
       </div>
     </article>
   );

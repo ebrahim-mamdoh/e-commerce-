@@ -8,7 +8,7 @@ import { themeClasses } from "@/components/home/theme";
 import { getProductPool, getPromotions } from "@/lib/data/catalog";
 import { cn, discountPercent, formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = pageMeta({
+export const metadata: Metadata = pageMeta({ ownImage: true,
   title: "العروض والخصومات",
   description: "أحدث عروض عاشور على الأجهزة الكهربائية والأدوات المنزلية — خصومات لفترة محدودة والدفع عند الاستلام.",
   path: "/offers",

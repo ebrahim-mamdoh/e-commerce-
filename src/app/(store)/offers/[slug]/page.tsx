@@ -10,7 +10,7 @@ import { cn, formatDate } from "@/lib/utils";
 export async function generateMetadata({ params }: PageProps<"/offers/[slug]">): Promise<Metadata> {
   const promo = await getPromotion((await params).slug);
   if (!promo) return { title: "العرض غير متاح" };
-  return pageMeta({ title: promo.title, description: promo.subtitle ?? promo.description, path: `/offers/${promo.slug}` });
+  return pageMeta({ ownImage: true, title: promo.title, description: promo.subtitle ?? promo.description, path: `/offers/${promo.slug}` });
 }
 
 export default async function PromotionPage({ params, searchParams }: PageProps<"/offers/[slug]">) {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FaqSection } from "@/components/ui/faq";
 import { storeFaqs } from "@/lib/faqs";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { BrandRail, BridalTeaser, CategoryGrid, FestivalBlock, PromoBanners, Testimonials, TrustStrip } from "@/components/home/blocks";
 import { Newsletter } from "@/components/home/newsletter";
 import { ProductRail } from "@/components/product/product-rail";
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
     siteName: "عاشور — اسمنا ضمان",
     title: "عاشور — اسمنا ضمان | أجهزة كهربائية وأدوات منزلية",
     description: "أكتر من 50 سنة في تجارة الأجهزة الكهربائية والأدوات المنزلية. ثلاجات، غسالات، بوتاجازات، تكييفات، شاشات وباقات جهاز العروسة — والدفع عند الاستلام.",
+    images: [DEFAULT_OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE] },
 };
 
 /** Round-robin across subcategories so a department rail isn't one product type. */
@@ -42,8 +45,15 @@ function diversify(list: PoolProduct[]) {
   return out;
 }
 
+/**
+ * Home rails are horizontal scrollers with a "view all" link, so a few cards
+ * each is enough. Capping them keeps the home page's DOM and RSC payload small
+ * (the main driver of mobile Total Blocking Time / LCP render delay).
+ */
+const HOME_RAIL_MAX = 8;
+
 function pickProducts(pool: PoolProduct[], config: Record<string, unknown>) {
-  const limit = Number(config.limit ?? 12);
+  const limit = Math.min(Number(config.limit ?? HOME_RAIL_MAX), HOME_RAIL_MAX);
   const inStock = (p: PoolProduct) => (p.inventory?.quantity ?? 0) > 0;
   let list: PoolProduct[];
   switch (config.source) {

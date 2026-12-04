@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/ui/section";
 import { getBrands, getProductPool } from "@/lib/data/catalog";
 
 export const revalidate = 300;
-export const metadata: Metadata = pageMeta({
+export const metadata: Metadata = pageMeta({ ownImage: true,
   title: "الماركات",
   description: "تسوق حسب الماركة — أشهر ماركات الأجهزة الكهربائية والأدوات المنزلية في عاشور.",
   path: "/brands",

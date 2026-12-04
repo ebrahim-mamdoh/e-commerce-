@@ -12,7 +12,7 @@ async function findBrand(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/brand/[slug]">): Promise<Metadata> {
   const brand = await findBrand((await params).slug);
   if (!brand) return { title: "الماركة غير موجودة" };
-  return pageMeta({
+  return pageMeta({ ownImage: true,
     title: `منتجات ${brand.name_ar ?? brand.name} (${brand.name})`,
     description: `تسوق منتجات ${brand.name} في عاشور — أسعار واضحة، والدفع عند الاستلام. خدمة تعرفها من زمان.`,
     path: `/brand/${brand.slug}`,

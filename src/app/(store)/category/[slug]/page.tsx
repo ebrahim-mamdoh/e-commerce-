@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const r = await resolve(slug);
   if (!r) return { title: "القسم غير موجود" };
   const title = r.parent ? `${r.category.name_ar} — ${r.parent.name_ar}` : r.category.name_ar;
-  return pageMeta({
+  return pageMeta({ ownImage: true,
     title,
     description: r.category.description ?? `تسوق ${r.category.name_ar} من عاشور — أسعار واضحة، ماركات متعددة، والدفع عند الاستلام. خدمة تعرفها من زمان.`,
     path: `/category/${slug}`,

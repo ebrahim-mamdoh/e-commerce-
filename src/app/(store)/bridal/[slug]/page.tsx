@@ -16,7 +16,7 @@ async function find(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/bridal/[slug]">): Promise<Metadata> {
   const pkg = await find((await params).slug);
   if (!pkg) return { title: "الباقة غير متاحة" };
-  return pageMeta({ title: `${pkg.name} — جهاز العروسة`, description: pkg.description ?? pkg.tagline, path: `/bridal/${pkg.slug}` });
+  return pageMeta({ ownImage: true, title: `${pkg.name} — جهاز العروسة`, description: pkg.description ?? pkg.tagline, path: `/bridal/${pkg.slug}` });
 }
 
 export default async function BridalPackagePage({ params }: PageProps<"/bridal/[slug]">) {

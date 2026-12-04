@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/ui/section";
 import { getBridalPackages } from "@/lib/data/catalog";
 
 export const revalidate = 300;
-export const metadata: Metadata = pageMeta({
+export const metadata: Metadata = pageMeta({ ownImage: true,
   title: "جهاز العروسة — باقات جاهزة قابلة للتعديل",
   description: "جهّزي بيتك من مكان واحد: باقات جهاز العروسة من عاشور بأجهزة كهربائية وأدوات منزلية من ماركات موثوقة، وتقدري تعدّلي الباقة على ميزانيتك.",
   path: "/bridal",

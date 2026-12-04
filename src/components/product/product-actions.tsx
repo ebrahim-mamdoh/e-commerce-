@@ -115,6 +115,81 @@ export function CompareButton({ payload, className, withLabel = false }: { paylo
   );
 }
 
+/**
+ * Every action on a product card in a single client island: one hydration,
+ * one copy of the payload in the RSC stream, one post-hydration re-render.
+ * Renders the floating wishlist/compare pair (positioned against the card)
+ * and the add-to-cart button.
+ */
+export function CardActions({ payload }: { payload: CartPayload }) {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const add = useCart((s) => s.add);
+  const inCart = useCart((s) => s.lines.some((l) => l.productId === payload.productId));
+  const toggleWish = useWishlist((s) => s.toggle);
+  const wished = useWishlist((s) => s.items.some((i) => i.productId === payload.productId));
+  const toggleCompare = useCompare((s) => s.toggle);
+  const compareCount = useCompare((s) => s.items.length);
+  const compared = useCompare((s) => s.items.some((i) => i.productId === payload.productId));
+  const wishOn = hydrated && wished;
+  const compareOn = hydrated && compared;
+  const carted = hydrated && inCart;
+  const icon = "grid size-9 place-items-center rounded-full bg-white/95 text-ink-700 shadow-sm ring-1 ring-ink-200 transition-colors";
+
+  return (
+    <>
+      <div className="absolute end-2 top-2 z-10 flex flex-col gap-1.5">
+        <button
+          type="button"
+          aria-pressed={wishOn}
+          aria-label={wishOn ? "إزالة من المفضلة" : "أضف إلى المفضلة"}
+          onClick={() => toast(toggleWish(toSaved(payload)) ? "تمت الإضافة إلى المفضلة" : "تمت الإزالة من المفضلة")}
+          className={cn(icon, "hover:text-festival-600")}
+        >
+          <Heart className={cn("size-[18px]", wishOn && "fill-festival-600 text-festival-600")} aria-hidden />
+        </button>
+        <button
+          type="button"
+          aria-pressed={compareOn}
+          aria-label={compareOn ? "إزالة من المقارنة" : "أضف للمقارنة"}
+          onClick={() => {
+            if (!compared && compareCount >= MAX_COMPARE) toast.info(`يمكن مقارنة ${MAX_COMPARE} منتجات كحد أقصى — تم استبدال الأقدم`);
+            const added = toggleCompare(toSaved(payload));
+            toast(added ? "أضيف للمقارنة" : "أزيل من المقارنة", {
+              action: added ? { label: "قارن الآن", onClick: () => router.push("/compare") } : undefined,
+            });
+          }}
+          className={cn(icon, "hover:text-navy-700 max-sm:hidden", compareOn && "bg-navy-700 text-white ring-navy-700 hover:text-white")}
+        >
+          <GitCompareArrows className="size-[17px]" aria-hidden />
+        </button>
+      </div>
+      <div className="relative z-10 pt-1.5">
+        {payload.maxQuantity <= 0 ? (
+          <button type="button" disabled className={buttonClass({ variant: "outline", size: "sm", className: "w-full" })}>
+            غير متوفر
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              add(toLine(payload), 1);
+              toast.success("تمت الإضافة إلى السلة", {
+                description: payload.name,
+                action: { label: "عرض السلة", onClick: () => router.push("/cart") },
+              });
+            }}
+            className={buttonClass({ variant: "primary", size: "sm", className: "w-full" })}
+          >
+            {carted ? <Check className="size-4" aria-hidden /> : <ShoppingCart className="size-4" aria-hidden />}
+            <span>{carted ? "أضف مرة أخرى" : "أضف للسلة"}</span>
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
 export function CompareBar() {
   const items = useCompare((s) => s.items);
   const clear = useCompare((s) => s.clear);

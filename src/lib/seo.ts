@@ -9,28 +9,34 @@ export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_U
 /**
  * Page metadata with a complete Open Graph / Twitter block. A child segment's
  * `openGraph` replaces the parent's object, so every page sets all fields here.
- * Images come from the route's `opengraph-image` file (or the root one).
+ * Pages without their own card get the root card. Routes that ship an
+ * `opengraph-image` file pass `ownImage` — explicit `images` would win over it.
  */
+export const DEFAULT_OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, type: "image/png", alt: "عاشور — اسمنا ضمان | أجهزة كهربائية وأدوات منزلية" };
+
 export function pageMeta({
   title,
   description,
   path,
   type = "website",
   noindex = false,
+  ownImage = false,
 }: {
   title: string;
   description?: string | null;
   path: string;
   type?: "website" | "article";
   noindex?: boolean;
+  ownImage?: boolean;
 }): Metadata {
   const desc = description ?? undefined;
+  const images = ownImage ? {} : { images: [DEFAULT_OG_IMAGE] };
   return {
     title,
     description: desc,
     alternates: { canonical: path },
-    openGraph: { title, description: desc, url: path, siteName: SITE_NAME, locale: "ar_EG", type },
-    twitter: { card: "summary_large_image", title, description: desc },
+    openGraph: { title, description: desc, url: path, siteName: SITE_NAME, locale: "ar_EG", type, ...images },
+    twitter: { card: "summary_large_image", title, description: desc, ...images },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
