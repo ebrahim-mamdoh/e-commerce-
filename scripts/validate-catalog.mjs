@@ -1,0 +1,18 @@
+import { buildProducts } from "./catalog/enrich.mjs";
+import { departments, brands } from "./catalog/taxonomy.mjs";
+import { bridalPackages } from "./catalog/content.mjs";
+const ps = buildProducts();
+const slugs = new Set(ps.map((p) => p.slug));
+const errors = [];
+if (slugs.size !== ps.length) errors.push("duplicate slugs");
+for (const pkg of bridalPackages) for (const [s] of pkg.items) if (!slugs.has(s)) errors.push(`${pkg.slug}: missing ${s}`);
+const bySub = {};
+ps.forEach((p) => (bySub[p.category_slug] = (bySub[p.category_slug] ?? 0) + 1));
+const subs = departments.flatMap((d) => d.children.map((c) => c[0]));
+for (const s of subs) if (!bySub[s]) errors.push(`empty subcategory ${s}`);
+const usedBrands = new Set(ps.map((p) => p.brand_slug).filter(Boolean));
+const kinds = [...new Set(ps.map((p) => `${p.art.kind}:${p.art.finish}`))];
+console.log({ products: ps.length, subcategories: subs.length, departments: departments.length, brands: brands.length, brandsUsed: usedBrands.size, artCombos: kinds.length });
+console.log("unused brands:", brands.map((b) => b[0]).filter((b) => !usedBrands.has(b)));
+console.log(errors.length ? errors : "OK");
+console.log(JSON.stringify(ps[0], null, 1).slice(0, 2500));

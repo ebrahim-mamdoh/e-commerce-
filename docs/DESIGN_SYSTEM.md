@@ -1,0 +1,109 @@
+# Ashour — Design System
+
+The visual identity is derived from what Ashour already uses in the real world
+(see `ASHOUR_BRAND_RESEARCH.md`): a charcoal sign with a champagne‑gold
+"ashour" wordmark, the navy team uniforms, and the red of the annual festival
+posters. The goal is a premium, warm, trustworthy Egyptian retail feel — not a
+copy of Carrefour or HyperOne.
+
+## 1. Principles
+
+1. **Trust before excitement.** Clear prices, warranty, delivery and stock
+   information are always visible near the buy button. No fake urgency.
+2. **Arabic first, RTL native.** Layout is authored with logical properties
+   (`ms-*`, `me-*`, `ps-*`, `start`, `end`), so it reads naturally right to left.
+3. **Calm surfaces, strong accents.** Warm canvas and white cards; gold is an
+   accent (logo, highlights, focus), red is reserved for discounts/festival.
+4. **Mobile first.** Every screen is designed at 360px first, then expanded.
+   Tap targets ≥ 44px, sticky add‑to‑cart on mobile PDP, bottom-safe spacing.
+5. **Honest content.** Demo data, indicative prices and illustrative
+   testimonials are labelled as such in the UI.
+
+## 2. Colour tokens (Tailwind v4 `@theme` in `src/app/globals.css`)
+
+| Token | Hex | Use |
+|---|---|---|
+| `ink-950` / `ink-900` | `#0e1014` / `#16181d` | Header, footer, dark hero, primary text |
+| `ink-700`…`ink-400` | | Secondary text, borders on dark |
+| `ink-200` / `ink-100` | `#e3e5e8` / `#f1f2f4` | Dividers, input borders, subtle fills |
+| `gold-500` | `#c8a15a` | Brand accent, focus ring, active states |
+| `gold-400` / `gold-300` | `#d8b878` / `#e8d3a6` | Highlights on dark backgrounds |
+| `gold-700` | `#8e6b2e` | Gold text on light backgrounds (AA contrast) |
+| `gold-50` / `gold-100` | | Soft gold panels (bridal, trust) |
+| `navy-700` | `#1e3768` | Secondary brand (team identity), info |
+| `festival-600` | `#d3222d` | Discount badges, festival campaign, sale prices |
+| `success-600` | `#1f8a4c` | In stock, success toasts |
+| `warning-600` | `#b86e00` | Low stock, pending states |
+| `canvas` | `#f6f4ef` | Page background (warm off‑white) |
+| `surface` | `#ffffff` | Cards, panels |
+
+Contrast: body text `ink-900` on `canvas` ≈ 16:1; `gold-700` on white ≈ 4.9:1;
+white on `festival-600` ≈ 4.7:1; `gold-400` on `ink-900` ≈ 9:1.
+
+## 3. Typography
+
+- **IBM Plex Sans Arabic** (`--font-arabic`, weights 400/500/600/700) for all UI
+  text — excellent Arabic + Latin pairing, readable at small sizes.
+- **Quicksand** (`--font-logo-face`, 600/700) only for the Latin "ashour"
+  wordmark, echoing the rounded sign lettering.
+- Western digits (`ar-EG-u-nu-latn`) for prices — the norm on Egyptian receipts
+  and price tags. Prices use `.num` (tabular numbers).
+
+| Role | Mobile | Desktop | Weight |
+|---|---|---|---|
+| Display (hero) | 28px | 44–52px | 700 |
+| H1 page title | 24px | 32px | 700 |
+| H2 section | 20px | 26px | 700 |
+| H3 card title | 15–16px | 16px | 600 |
+| Body | 15px | 16px | 400 |
+| Small / meta | 13px | 13px | 500 |
+
+## 4. Layout & spacing
+
+- Container: `.container-page` — max 1320px, 16px gutters (24px ≥ md).
+- Breakpoints: `xs` 380, `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
+- Spacing scale: Tailwind 4px grid; sections separated by 40px (mobile) / 64px.
+- Product grids: 2 cols (<640) → 3 (sm) → 4 (lg) → 5 (xl, listing with no filters).
+- Radius: cards `14px` (`rounded-card`), inputs/buttons `10–12px`, chips full.
+- Shadows: `shadow-card` resting, `shadow-lift` hover (desktop only).
+
+## 5. Components
+
+| Component | Notes |
+|---|---|
+| **Logo** | Gold gradient "ashour" + Arabic "عاشور" + tagline "اسمنا ضمان". |
+| **Announcement bar** | Dark, single line, text from `store_settings.announcement`. |
+| **Header** | Sticky; logo, search with live suggestions, account/wishlist/cart icons with counters, department nav + mega menu (desktop) / drawer (mobile). |
+| **Product card** | Image on soft studio background, discount badge (red), "جديد" badge, brand, name (2 lines), model, price + struck compare price, stock hint, wishlist & compare toggles, add‑to‑cart button. |
+| **Price** | Sale price in `festival-600`, compare price struck in `ink-400`, saving amount chip. |
+| **Buttons** | Primary = ink-900 bg / white text; Accent = gold-500 bg / ink-950 text; Danger = festival; Ghost/outline. Height 44px (40 compact). Press scale .97. |
+| **Badges** | Discount (red), New (navy), Best seller (gold), Demo (warning outline). |
+| **Filters** | Desktop sidebar; mobile bottom sheet. Price range, brands (with counts), availability, attribute facets (capacity, size, type...). Active filter chips with clear‑all. |
+| **Bridal package card** | Gold soft panel, tier badge, highlights, item count, package price vs sum of items. |
+| **Toasts** | `sonner`, top‑center, RTL. |
+| **Admin** | Same tokens; dense tables, white panels on `ink-100`, ink sidebar with gold active marker. |
+
+## 6. Imagery
+
+Product images in the seed are **original, brand‑neutral vector
+illustrations** generated by `scripts/generate-illustrations.mjs` (studio and
+"in‑place" scene variants) so the catalogue looks consistent without
+hot‑linking or copying copyrighted manufacturer photography. Ashour staff
+replace them with real photos from the admin (upload to the Supabase `media`
+bucket). No brand logos are reproduced — brands render as typographic tiles.
+
+## 7. Motion
+
+Subtle and fast: `fade-up` (450ms) for section entrances, `drawer-in` (280ms)
+for drawers, 150ms colour/transform transitions on hover/press. All motion is
+disabled under `prefers-reduced-motion`.
+
+## 8. Accessibility checklist
+
+- `lang="ar" dir="rtl"`; logical CSS properties everywhere.
+- Visible focus ring (`gold-500`, 2px offset) on all interactive elements.
+- Icons-only buttons have `aria-label`; counters use `aria-live` where relevant.
+- Forms: labels, inline errors in Arabic, `inputmode="tel"` for phone,
+  `autocomplete` attributes.
+- Images have Arabic `alt` text; decorative illustrations use empty alt.
+- Color is never the only signal (stock uses icon + text, sale uses text).
