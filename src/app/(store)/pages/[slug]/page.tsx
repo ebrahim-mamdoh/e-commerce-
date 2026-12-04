@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/ui/markdown";
@@ -11,7 +12,8 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const page = await getContentPage((await params).slug);
   if (!page) return { title: "الصفحة غير موجودة" };
-  return { title: page.title, alternates: { canonical: `/pages/${page.slug}` } };
+  const description = page.body.replace(/[#*_>`[]()-]/g, " ").replace(/s+/g, " ").trim().slice(0, 158);
+  return pageMeta({ title: page.title, description, path: `/pages/${page.slug}`, type: "article" });
 }
 
 export default async function ContentPage({ params }: PageProps<"/pages/[slug]">) {

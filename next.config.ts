@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
   },
   poweredByHeader: false,
+  // Open Graph image routes read their fonts and catalogue illustrations from disk.
+  outputFileTracingIncludes: {
+    "/opengraph-image": ["./src/lib/og/fonts/*.ttf"],
+    "/**/opengraph-image": ["./src/lib/og/fonts/*.ttf", "./public/catalog/**"],
+    "/og/**": ["./src/lib/og/fonts/*.ttf", "./public/catalog/**"],
+  },
   async headers() {
     return [
       {

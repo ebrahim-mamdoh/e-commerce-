@@ -131,3 +131,9 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Skip layout/paint of off-screen sections until they approach the viewport. */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}

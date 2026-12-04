@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { itemListLd, ldJson, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { ListingView } from "@/components/listing/listing-view";
 import { Breadcrumbs } from "@/components/ui/section";
@@ -9,7 +10,7 @@ import { cn, formatDate } from "@/lib/utils";
 export async function generateMetadata({ params }: PageProps<"/offers/[slug]">): Promise<Metadata> {
   const promo = await getPromotion((await params).slug);
   if (!promo) return { title: "العرض غير متاح" };
-  return { title: promo.title, description: promo.subtitle ?? promo.description ?? undefined, alternates: { canonical: `/offers/${promo.slug}` } };
+  return pageMeta({ title: promo.title, description: promo.subtitle ?? promo.description, path: `/offers/${promo.slug}` });
 }
 
 export default async function PromotionPage({ params, searchParams }: PageProps<"/offers/[slug]">) {
@@ -23,6 +24,7 @@ export default async function PromotionPage({ params, searchParams }: PageProps<
   return (
     <div className="container-page pb-6">
       <Breadcrumbs items={[{ label: "العروض", href: "/offers" }, { label: promo.title }]} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(itemListLd(promo.title, `/offers/${promo.slug}`, products)) }} />
       <header className={cn("relative mb-6 overflow-hidden rounded-[22px] p-6 sm:p-10", t.bg)}>
         <div className={cn("pointer-events-none absolute inset-0", t.pattern)} aria-hidden />
         <div className="relative max-w-2xl">

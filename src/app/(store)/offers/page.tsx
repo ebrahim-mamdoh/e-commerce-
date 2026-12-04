@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ListingView } from "@/components/listing/listing-view";
@@ -7,11 +8,11 @@ import { themeClasses } from "@/components/home/theme";
 import { getProductPool, getPromotions } from "@/lib/data/catalog";
 import { cn, discountPercent, formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "العروض والخصومات",
-  description: "أحدث عروض عاشور على الأجهزة الكهربائية والأدوات المنزلية — خصومات لفترة محدودة.",
-  alternates: { canonical: "/offers" },
-};
+  description: "أحدث عروض عاشور على الأجهزة الكهربائية والأدوات المنزلية — خصومات لفترة محدودة والدفع عند الاستلام.",
+  path: "/offers",
+});
 
 export default async function OffersPage({ searchParams }: PageProps<"/offers">) {
   const sp = await searchParams;

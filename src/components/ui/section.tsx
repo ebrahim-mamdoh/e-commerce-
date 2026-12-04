@@ -10,7 +10,9 @@ export function SectionHeading({
   linkLabel = "عرض الكل",
   className,
   as: Tag = "h2",
+  id,
 }: {
+  id?: string;
   title: string;
   subtitle?: string | null;
   href?: string;
@@ -21,7 +23,7 @@ export function SectionHeading({
   return (
     <div className={cn("mb-4 flex items-end justify-between gap-4 sm:mb-5", className)}>
       <div>
-        <Tag className="text-xl font-bold text-ink-900 sm:text-[26px]">{title}</Tag>
+        <Tag id={id} className="text-xl font-bold text-ink-900 sm:text-[26px]">{title}</Tag>
         {subtitle && <p className="mt-1 text-sm text-ink-500 sm:text-[15px]">{subtitle}</p>}
       </div>
       {href && (

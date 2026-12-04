@@ -28,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     u("/contact", 0.4, "monthly"),
     ...categories.map((c) => u(`/category/${c.slug}`, c.parent_id ? 0.7 : 0.8)),
     ...brands.map((b) => u(`/brand/${b.slug}`, 0.5)),
-    ...products.map((p) => u(`/product/${p.slug}`, 0.7)),
+    ...products.map((p) => ({ ...u(`/product/${p.slug}`, 0.7), images: [`${SITE_URL}/og/product/${p.slug}`] })),
     ...packages.map((p) => u(`/bridal/${p.slug}`, 0.7)),
     ...promotions.map((p) => u(`/offers/${p.slug}`, 0.7, "daily")),
     ...pages.map((p) => u(`/pages/${p.slug}`, 0.3, "monthly", new Date(p.updated_at))),

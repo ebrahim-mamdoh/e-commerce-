@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { itemListLd, ldJson, pageMeta } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,12 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   const r = await resolve(slug);
   if (!r) return { title: "القسم غير موجود" };
   const title = r.parent ? `${r.category.name_ar} — ${r.parent.name_ar}` : r.category.name_ar;
-  return {
+  return pageMeta({
     title,
-    description: r.category.description ?? `تسوق ${r.category.name_ar} من عاشور — أسعار واضحة وخدمة تعرفها من زمان.`,
-    alternates: { canonical: `/category/${slug}` },
-    openGraph: { title, images: r.category.image_url ? [r.category.image_url] : undefined },
-  };
+    description: r.category.description ?? `تسوق ${r.category.name_ar} من عاشور — أسعار واضحة، ماركات متعددة، والدفع عند الاستلام. خدمة تعرفها من زمان.`,
+    path: `/category/${slug}`,
+  });
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps<"/category/[slug]">) {
@@ -49,6 +49,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
       <Breadcrumbs
         items={[...(parent ? [{ label: parent.name_ar, href: `/category/${parent.slug}` }] : []), { label: category.name_ar }]}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(itemListLd(category.name_ar, `/category/${category.slug}`, products)) }} />
       <header className="mb-5 flex items-center gap-4 rounded-card bg-ink-900 p-5 text-white sm:p-7">
         <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-gold-400 sm:size-16">
           <CategoryIcon name={category.icon} className="size-7 sm:size-8" />

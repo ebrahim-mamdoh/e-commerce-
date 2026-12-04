@@ -71,7 +71,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               </div>
               {b.image_url && (
                 <div className="absolute inset-x-0 bottom-0 h-32 sm:h-44 md:relative md:inset-auto md:h-full md:min-h-[380px]">
-                  <Image src={b.image_url} alt="" fill priority={i === 0} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain object-bottom md:object-center" />
+                  <Image src={b.image_url} alt="" fill priority={i === 0} fetchPriority={i === 0 ? "high" : "low"} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain object-bottom md:object-center" />
                 </div>
               )}
             </div>
@@ -81,7 +81,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
 
       {count > 1 && (
         <>
-          <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5">
+          <div className="absolute inset-x-0 bottom-1.5 z-20 flex justify-center">
             {banners.map((b, i) => (
               <button
                 key={b.id}
@@ -89,8 +89,10 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                 aria-label={`الشريحة ${i + 1}`}
                 aria-current={i === index}
                 onClick={() => go(i)}
-                className={cn("h-2 rounded-full transition-all", i === index ? "w-6 bg-gold-400" : "w-2 bg-white/50 hover:bg-white/80")}
-              />
+                className="group grid h-6 min-w-6 place-items-center px-0.5"
+              >
+                <span className={cn("block h-2 rounded-full transition-all", i === index ? "w-6 bg-gold-400" : "w-2 bg-white/50 group-hover:bg-white/80")} />
+              </button>
             ))}
           </div>
           <button

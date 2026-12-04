@@ -21,7 +21,7 @@ function SocketO({ className }: { className?: string }) {
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span dir="ltr" className={cn("font-logo font-bold tracking-tight gold-text leading-none", className)}>
+    <span dir="ltr" aria-hidden className={cn("font-logo font-bold tracking-tight gold-text leading-none", className)}>
       ash
       <SocketO />
       ur
@@ -31,10 +31,11 @@ export function Wordmark({ className }: { className?: string }) {
 
 export function Logo({ className, compact = false, tone = "dark" }: { className?: string; compact?: boolean; tone?: "dark" | "light" }) {
   return (
-    <Link href="/" aria-label="عاشور — الصفحة الرئيسية" className={cn("group inline-flex items-center gap-2.5", className)}>
+    <Link href="/" className={cn("group inline-flex items-center gap-2.5", className)}>
+      <span className="sr-only">عاشور — الصفحة الرئيسية</span>
       <Wordmark className="text-[28px] sm:text-[32px]" />
       {!compact && (
-        <span className="hidden flex-col leading-tight xs:flex">
+        <span aria-hidden className="hidden flex-col leading-tight xs:flex">
           <span className={cn("text-[15px] font-bold", tone === "dark" ? "text-white" : "text-ink-900")}>عاشور</span>
           <span className={cn("text-[11px] font-medium", tone === "dark" ? "text-gold-300" : "text-gold-700")}>اسمنا ضمان</span>
         </span>

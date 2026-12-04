@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui/section";
 import { getBrands, getProductPool } from "@/lib/data/catalog";
 
 export const revalidate = 300;
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "الماركات",
   description: "تسوق حسب الماركة — أشهر ماركات الأجهزة الكهربائية والأدوات المنزلية في عاشور.",
-  alternates: { canonical: "/brands" },
-};
+  path: "/brands",
+});
 
 export default async function BrandsPage() {
   const [brands, pool] = await Promise.all([getBrands(), getProductPool()]);

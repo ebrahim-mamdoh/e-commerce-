@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, CircleCheck, Info, PackageCheck, ShieldCheck, Truck } from "lucide-react";
@@ -6,9 +7,12 @@ import { BuyBox, StickyBuyBar } from "@/components/product/buy-box";
 import { Gallery } from "@/components/product/gallery";
 import { Price } from "@/components/product/price";
 import { ProductRail } from "@/components/product/product-rail";
+import { FaqSection } from "@/components/ui/faq";
 import { Breadcrumbs } from "@/components/ui/section";
+import { productFaqs } from "@/lib/faqs";
+import { abs, ldJson } from "@/lib/seo";
 import { getCategories, getProductBySlug, getSettings } from "@/lib/data/catalog";
-import { brandLabel, primaryImage, stockOf, toCartPayload } from "@/lib/product";
+import { brandLabel, stockOf, toCartPayload } from "@/lib/product";
 import { SITE_URL } from "@/lib/supabase/env";
 import { cn, discountPercent, formatPrice } from "@/lib/utils";
 
@@ -19,12 +23,12 @@ export async function generateMetadata({ params }: PageProps<"/product/[slug]">)
   if (!data) return { title: "المنتج غير موجود" };
   const p = data.product;
   const title = `${p.name_ar}${p.model ? ` — ${p.model}` : ""}`;
-  return {
+  const lead = p.short_description ? `${p.short_description}. ` : "";
+  return pageMeta({
     title,
-    description: p.short_description ?? `${p.name_ar} من ${brandLabel(p)} بسعر ${formatPrice(p.price)} في عاشور.`,
-    alternates: { canonical: `/product/${p.slug}` },
-    openGraph: { title, type: "website", images: [{ url: primaryImage(p), alt: p.name_ar }] },
-  };
+    description: `${p.name_ar} من ${brandLabel(p)} بسعر ${formatPrice(p.price)} في عاشور. ${lead}الدفع عند الاستلام.`.slice(0, 300),
+    path: `/product/${p.slug}`,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
@@ -50,9 +54,13 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     name: p.name_ar,
     sku: p.sku,
     mpn: p.model ?? undefined,
-    image: p.images.map((i) => (i.url.startsWith("http") ? i.url : `${SITE_URL}${i.url}`)),
+    "@id": `${SITE_URL}/product/${p.slug}#product`,
+    url: `${SITE_URL}/product/${p.slug}`,
+    image: [abs(`/og/product/${p.slug}`), ...p.images.map((i) => abs(i.url))],
     description: p.short_description ?? undefined,
-    brand: p.brand ? { "@type": "Brand", name: p.brand.name } : undefined,
+    brand: p.brand ? { "@type": "Brand", name: p.brand.name, ...(p.brand.name_ar ? { alternateName: p.brand.name_ar } : {}) } : undefined,
+    ...(p.color ? { color: p.color } : {}),
+    ...(p.warranty_text ? { additionalProperty: [{ "@type": "PropertyValue", name: "الضمان", value: p.warranty_text }] } : {}),
     category: category?.name_ar,
     offers: {
       "@type": "Offer",
@@ -61,7 +69,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       price: p.price,
       availability: stock.state === "out" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@type": "Organization", name: settings.legal_name ?? "مؤسسة عاشور" },
+      seller: { "@id": `${SITE_URL}/#organization` },
+      areaServed: "EG",
     },
     ...(p.rating_count > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating_avg, reviewCount: p.rating_count } } : {}),
   };
@@ -217,14 +226,15 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </div>
       </div>
 
-      <div className="mt-10 space-y-10">
+      <div className="cv-auto mt-10 space-y-10">
+        <FaqSection className="container-page" title="أسئلة عن المنتج" faqs={productFaqs(settings, p)} />
         <ProductRail title="بيتشتري معاه غالبًا" products={boughtTogether} />
         <ProductRail title="منتجات مشابهة" products={related} href={category ? `/category/${category.slug}` : undefined} />
         <ProductRail title={parent ? `المزيد من ${parent.name_ar}` : "قد يعجبك أيضًا"} products={similar} href={parent ? `/category/${parent.slug}` : undefined} />
       </div>
 
       <StickyBuyBar payload={payload} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
     </div>
   );
 }

@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { HeroCarousel } from "@/components/home/hero-carousel";
+import { FaqSection } from "@/components/ui/faq";
+import { storeFaqs } from "@/lib/faqs";
 import { BrandRail, BridalTeaser, CategoryGrid, FestivalBlock, PromoBanners, Testimonials, TrustStrip } from "@/components/home/blocks";
 import { Newsletter } from "@/components/home/newsletter";
 import { ProductRail } from "@/components/product/product-rail";
@@ -9,12 +12,25 @@ import {
   getHomepage,
   getProductPool,
   getPromotions,
+  getSettings,
   type PoolProduct,
 } from "@/lib/data/catalog";
 import type { HomepageSection } from "@/lib/types";
 import { discountPercent } from "@/lib/utils";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    locale: "ar_EG",
+    siteName: "عاشور — اسمنا ضمان",
+    title: "عاشور — اسمنا ضمان | أجهزة كهربائية وأدوات منزلية",
+    description: "أكتر من 50 سنة في تجارة الأجهزة الكهربائية والأدوات المنزلية. ثلاجات، غسالات، بوتاجازات، تكييفات، شاشات وباقات جهاز العروسة — والدفع عند الاستلام.",
+  },
+};
 
 /** Round-robin across subcategories so a department rail isn't one product type. */
 function diversify(list: PoolProduct[]) {
@@ -57,13 +73,14 @@ function pickProducts(pool: PoolProduct[], config: Record<string, unknown>) {
 }
 
 export default async function HomePage() {
-  const [{ sections, banners }, tree, pool, brands, promotions, packages] = await Promise.all([
+  const [{ sections, banners }, tree, pool, brands, promotions, packages, settings] = await Promise.all([
     getHomepage(),
     getCategoryTree(),
     getProductPool(),
     getBrands(),
     getPromotions(),
     getBridalPackages(),
+    getSettings(),
   ]);
 
   const hero = banners.filter((b) => b.placement === "hero");
@@ -104,9 +121,21 @@ export default async function HomePage() {
         <h1 className="sr-only">عاشور — اسمنا ضمان: أجهزة كهربائية وأدوات منزلية</h1>
         <HeroCarousel banners={hero} />
       </div>
-      {sections.map((s) => (
-        <div key={s.id}>{render(s)}</div>
+      {sections.map((s, i) => (
+        <div key={s.id} className={i > 0 ? "cv-auto" : undefined}>
+          {render(s)}
+        </div>
       ))}
+      <section className="container-page cv-auto" aria-labelledby="about-heading">
+        <div className="rounded-card bg-surface p-5 ring-1 ring-ink-200/60 sm:p-7">
+          <h2 id="about-heading" className="text-xl font-bold text-ink-900 sm:text-[26px]">عن عاشور</h2>
+          <p className="mt-3 text-[15px] leading-8 text-ink-700">
+            عاشور (مؤسسة عاشور) متجر مصري متخصص في الأجهزة الكهربائية والأدوات المنزلية وتجهيز بيوت العرايس، بخبرة أكتر من 50 سنة وشعار «اسمنا ضمان».
+            هتلاقي عندنا {pool.length} منتج في {tree.length} أقسام رئيسية من {brands.length} ماركة، وباقات جاهزة لجهاز العروسة، مع الدفع عند الاستلام وتأكيد السعر والتوفر قبل التوصيل.
+          </p>
+        </div>
+      </section>
+      <FaqSection className="container-page cv-auto" subtitle="إجابات سريعة عن الطلب والدفع والضمان" faqs={storeFaqs(settings, tree.map((d) => d.name_ar), packages.length)} />
       <Newsletter />
     </div>
   );

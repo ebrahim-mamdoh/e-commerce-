@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { CircleCheck, Gem } from "lucide-react";
 import { BridalCard } from "@/components/home/blocks";
@@ -6,11 +7,11 @@ import { Breadcrumbs } from "@/components/ui/section";
 import { getBridalPackages } from "@/lib/data/catalog";
 
 export const revalidate = 300;
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "جهاز العروسة — باقات جاهزة قابلة للتعديل",
   description: "جهّزي بيتك من مكان واحد: باقات جهاز العروسة من عاشور بأجهزة كهربائية وأدوات منزلية من ماركات موثوقة، وتقدري تعدّلي الباقة على ميزانيتك.",
-  alternates: { canonical: "/bridal" },
-};
+  path: "/bridal",
+});
 
 const STEPS = [
   ["اختاري الباقة", "ابدئي بالباقة الأقرب لاحتياجك وميزانيتك."],

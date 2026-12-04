@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/account/contact-form";
 import { FacebookIcon, InstagramIcon, WhatsappIcon } from "@/components/ui/icons";
@@ -6,7 +7,7 @@ import { Breadcrumbs } from "@/components/ui/section";
 import { getSettings } from "@/lib/data/catalog";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "تواصل معنا", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = pageMeta({ title: "تواصل معنا", description: "تواصل مع فريق عاشور للاستفسار عن الأجهزة والأسعار وباقات جهاز العروسة.", path: "/contact" });
 
 export default async function ContactPage() {
   const s = await getSettings();

@@ -103,6 +103,7 @@ export function ListingView({
             <ActiveChips chips={chips} />
           </div>
         )}
+        <h2 className="sr-only">المنتجات</h2>
         {items.length ? (
           <ProductGrid products={items} className="xl:grid-cols-4" />
         ) : (

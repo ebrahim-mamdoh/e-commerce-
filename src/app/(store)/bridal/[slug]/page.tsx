@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { BadgeCheck, Gem } from "lucide-react";
 import { BridalBuilder } from "@/components/cart/bridal-builder";
@@ -15,7 +16,7 @@ async function find(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/bridal/[slug]">): Promise<Metadata> {
   const pkg = await find((await params).slug);
   if (!pkg) return { title: "الباقة غير متاحة" };
-  return { title: pkg.name, description: pkg.description ?? pkg.tagline ?? undefined, alternates: { canonical: `/bridal/${pkg.slug}` } };
+  return pageMeta({ title: `${pkg.name} — جهاز العروسة`, description: pkg.description ?? pkg.tagline, path: `/bridal/${pkg.slug}` });
 }
 
 export default async function BridalPackagePage({ params }: PageProps<"/bridal/[slug]">) {
