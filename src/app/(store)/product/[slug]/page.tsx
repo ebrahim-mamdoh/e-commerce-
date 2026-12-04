@@ -20,7 +20,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const data = await getProductBySlug((await params).slug);
-  if (!data) return { title: "المنتج غير موجود" };
+  if (!data) notFound();
   const p = data.product;
   const title = `${p.name_ar}${p.model ? ` — ${p.model}` : ""}`;
   const lead = p.short_description ? `${p.short_description}. ` : "";

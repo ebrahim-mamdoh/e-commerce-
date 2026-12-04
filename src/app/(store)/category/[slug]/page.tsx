@@ -21,7 +21,7 @@ async function resolve(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const r = await resolve(slug);
-  if (!r) return { title: "القسم غير موجود" };
+  if (!r) notFound();
   const title = r.parent ? `${r.category.name_ar} — ${r.parent.name_ar}` : r.category.name_ar;
   return pageMeta({ ownImage: true,
     title,

@@ -8,7 +8,7 @@ export function SiteFooter({ tree, settings }: { tree: CategoryNode[]; settings:
   const year = new Date().getFullYear();
   const wa = settings.whatsapp?.replace(/[^0-9]/g, "");
   return (
-    <footer className="cv-auto mt-16 bg-ink-950 text-white/75">
+    <footer className="mt-16 bg-ink-950 text-white/75">
       <div className="border-b border-white/10">
         <div className="container-page grid gap-4 py-6 text-sm sm:grid-cols-3">
           {[

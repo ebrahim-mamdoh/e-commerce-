@@ -11,7 +11,7 @@ export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
   const page = await getContentPage((await params).slug);
-  if (!page) return { title: "الصفحة غير موجودة" };
+  if (!page) notFound();
   const description = page.body.replace(/[#*_>`[]()-]/g, " ").replace(/s+/g, " ").trim().slice(0, 158);
   return pageMeta({ ownImage: true, title: page.title, description, path: `/pages/${page.slug}`, type: "article" });
 }
