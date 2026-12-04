@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { departments, brands } from "./taxonomy.mjs";
 import { products as rawProducts, attributeLabels } from "./products.mjs";
 
@@ -153,10 +154,13 @@ export function buildProducts() {
       is_best_seller: p.flags.includes("b"),
       is_new: p.flags.includes("n"),
       sort_order: i,
-      images: [
-        { url: `/catalog/${kind}-${finish}.svg`, alt: p.name_ar, sort_order: 0 },
-        { url: `/catalog/${kind}-${finish}-scene.svg`, alt: `${p.name_ar} — في المكان`, sort_order: 1 },
-      ],
+      // Official manufacturer photo (public/products/<slug>.webp) when we have one; otherwise the drawn illustration.
+      images: existsSync(new URL(`../../public/products/${slug}.webp`, import.meta.url))
+        ? [{ url: `/products/${slug}.webp`, alt: p.name_ar, sort_order: 0 }]
+        : [
+            { url: `/catalog/${kind}-${finish}.svg`, alt: p.name_ar, sort_order: 0 },
+            { url: `/catalog/${kind}-${finish}-scene.svg`, alt: `${p.name_ar} — في المكان`, sort_order: 1 },
+          ],
       specs: specs(p, brand, warranty),
       attributes: Object.entries(p.attrs).map(([key, value]) => ({
         key,

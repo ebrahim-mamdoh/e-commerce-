@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { visualWord } from "./arabic";
 
 /**
@@ -42,9 +43,12 @@ export async function ogImage(url: string | null | undefined): Promise<string | 
   if (!url) return null;
   try {
     if (url.startsWith("/")) {
-      const mime = MIME[extname(url).toLowerCase()];
-      if (!mime) return null;
+      const ext = extname(url).toLowerCase();
       const buf = await readFile(join(process.cwd(), "public", decodeURIComponent(url)));
+      // Satori can't draw WebP: product photos are converted to PNG on the fly.
+      if (ext === ".webp") return `data:image/png;base64,${(await sharp(buf).png().toBuffer()).toString("base64")}`;
+      const mime = MIME[ext];
+      if (!mime) return null;
       return `data:${mime};base64,${buf.toString("base64")}`;
     }
     const res = await fetch(url, { signal: AbortSignal.timeout(4000) });

@@ -79,6 +79,12 @@
 }
 
 @layer base {
+  /* Official product photos (public/products, white background) melt into whatever
+     tinted surface they sit on — cards, gallery, cart rows — instead of showing a white box. */
+  img[src^="/products/"],
+  img[src*="url=%2Fproducts%2F"] {
+    mix-blend-mode: multiply;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 140px;
