@@ -7,7 +7,11 @@ import type { Banner } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { themeClasses } from "./theme";
 
-export function HeroCarousel({ banners }: { banners: Banner[] }) {
+/**
+ * @param firstSvg Inline markup for the first slide's illustration (see
+ *   inlineCatalogSvg) so the above-the-fold visual needs no extra request.
+ */
+export function HeroCarousel({ banners, firstSvg }: { banners: Banner[]; firstSvg?: string | null }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = banners.length;
@@ -71,7 +75,14 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               </div>
               {b.image_url && (
                 <div className="absolute inset-x-0 bottom-0 h-32 sm:h-44 md:relative md:inset-auto md:h-full md:min-h-[380px]">
-                  <Image src={b.image_url} alt="" fill priority={i === 0} fetchPriority={i === 0 ? "high" : "low"} decoding={i === 0 ? "sync" : "async"} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain object-bottom md:object-center" />
+                  {i === 0 && firstSvg ? (
+                    <div
+                      className="absolute inset-0 flex items-end md:items-center [&>svg]:h-full [&>svg]:w-full md:[&>svg]:h-auto md:[&>svg]:max-h-full"
+                      dangerouslySetInnerHTML={{ __html: firstSvg }}
+                    />
+                  ) : (
+                    <Image src={b.image_url} alt="" fill priority={i === 0} fetchPriority={i === 0 ? "high" : "low"} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain object-bottom md:object-center" />
+                  )}
                 </div>
               )}
             </div>

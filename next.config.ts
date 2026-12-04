@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   // Open Graph image routes read their fonts and catalogue illustrations from disk.
   outputFileTracingIncludes: {
     "/opengraph-image": ["./src/lib/og/fonts/*.ttf"],
+    // Home page inlines its first hero illustration (src/lib/inline-svg.ts).
+    "/": ["./public/catalog/*.svg"],
     "/**/opengraph-image": ["./src/lib/og/fonts/*.ttf", "./public/catalog/**"],
     "/og/**": ["./src/lib/og/fonts/*.ttf", "./public/catalog/**"],
   },

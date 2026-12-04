@@ -3,6 +3,7 @@ import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FaqSection } from "@/components/ui/faq";
 import { storeFaqs } from "@/lib/faqs";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { inlineCatalogSvg } from "@/lib/inline-svg";
 import { BrandRail, BridalTeaser, CategoryGrid, FestivalBlock, PromoBanners, Testimonials, TrustStrip } from "@/components/home/blocks";
 import { Newsletter } from "@/components/home/newsletter";
 import { ProductRail } from "@/components/product/product-rail";
@@ -95,6 +96,7 @@ export default async function HomePage() {
 
   const hero = banners.filter((b) => b.placement === "hero");
   const promo = banners.filter((b) => b.placement === "promo");
+  const firstSvg = await inlineCatalogSvg(hero[0]?.image_url, "hero");
 
   const render = (s: HomepageSection) => {
     const config = s.config ?? {};
@@ -129,7 +131,7 @@ export default async function HomePage() {
     <div className="space-y-10 pb-4 sm:space-y-14">
       <div className="container-page pt-3 sm:pt-5">
         <h1 className="sr-only">عاشور — اسمنا ضمان: أجهزة كهربائية وأدوات منزلية</h1>
-        <HeroCarousel banners={hero} />
+        <HeroCarousel banners={hero} firstSvg={firstSvg} />
       </div>
       {sections.map((s, i) => (
         <div key={s.id} className={i > 0 ? "cv-auto" : undefined}>
