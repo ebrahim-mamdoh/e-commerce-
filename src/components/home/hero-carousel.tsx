@@ -71,7 +71,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               </div>
               {b.image_url && (
                 <div className="absolute inset-x-0 bottom-0 h-32 sm:h-44 md:relative md:inset-auto md:h-full md:min-h-[380px]">
-                  <Image src={b.image_url} alt="" fill priority={i === 0} fetchPriority={i === 0 ? "high" : "low"} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain object-bottom md:object-center" />
+                  <Image src={b.image_url} alt="" fill priority={i === 0} fetchPriority={i === 0 ? "high" : "low"} decoding={i === 0 ? "sync" : "async"} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain object-bottom md:object-center" />
                 </div>
               )}
             </div>
