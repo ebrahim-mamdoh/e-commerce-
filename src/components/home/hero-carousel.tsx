@@ -12,8 +12,11 @@ const INTERVAL = 7000;
 /** Slide transition length (ms). */
 const SPEED = 750;
 
-/** A raster banner image (photo) gets the full-bleed layout; our SVG illustrations get the split layout. */
-const isPhoto = (url: string | null) => Boolean(url) && !/\.svg(\?|$)/i.test(url!);
+/**
+ * A JPEG banner image is a photo and gets the full-bleed layout. SVG illustrations and
+ * transparent cut-outs (PNG / WebP / AVIF product shots) get the split layout.
+ */
+const isPhoto = (url: string | null) => Boolean(url) && /\.jpe?g(\?|$)/i.test(url!);
 
 /**
  * Full-height hero carousel with an infinite loop.
@@ -167,9 +170,10 @@ export function HeroCarousel({ banners, firstSvg }: { banners: Banner[]; firstSv
         aria-label="العروض الرئيسية"
         className={cn(
           "relative overflow-hidden bg-ink-950 [--edge:max(5rem,calc((100cqw-1320px)/2+1.5rem))]",
-          // Edge to edge, and exactly the screen height below the header. On wide landscape screens the
-          // height stays within 1.5:1–2.9:1 so a group photo is never cut sideways or at the heads.
-          "h-[max(520px,calc(100svh-var(--hero-top)))]",
+          // Phones and portrait tablets: 3:2, the team photo's own shape, so the next section shows below it.
+          "h-[calc(100cqw*2/3)]",
+          // Wide landscape screens: edge to edge, the screen height below the header, kept within
+          // 1.5:1–2.9:1 so a group photo is never cut sideways or at the heads.
           "wide:h-[clamp(calc(100cqw/2.9),calc(100svh-var(--hero-top)),calc(100cqw/1.5))]",
         )}
         onMouseEnter={() => setHover(true)}
@@ -220,7 +224,7 @@ export function HeroCarousel({ banners, firstSvg }: { banners: Banner[]; firstSv
                 className="relative h-full w-full shrink-0"
               >
                 {isPhoto(b.image_url) ? (
-                  <PhotoSlide banner={b} first={real === 0 && !clone} entering={moved && active} />
+                  <PhotoSlide banner={b} first={real === 0 && !clone} />
                 ) : (
                   <IllustrationSlide banner={b} svg={real === 0 && !clone ? firstSvg : null} first={real === 0 && !clone} entering={moved && active} />
                 )}
@@ -314,7 +318,7 @@ function SlideCopy({
   return (
     <div className={className}>
       {b.eyebrow && (
-        <p className={cn("mb-3 inline-block self-start rounded-full px-3.5 py-1 text-xs font-semibold sm:text-sm", tone.chip, e0.className)} style={e0.style}>
+        <p className={cn("mb-2 inline-block self-start rounded-full px-3 py-0.5 text-[11px] font-semibold sm:mb-3 sm:px-3.5 sm:py-1 sm:text-sm", tone.chip, e0.className)} style={e0.style}>
           {b.eyebrow}
         </p>
       )}
@@ -322,7 +326,7 @@ function SlideCopy({
       <div className={cn(compact && "wide:flex wide:flex-wrap wide:items-center wide:gap-x-8 wide:gap-y-4")}>
         <h2
           className={cn(
-            "max-w-xl text-balance text-[26px] font-bold leading-[1.25] sm:text-4xl lg:text-[50px] lg:leading-[1.2]",
+            "max-w-xl text-balance text-[19px] font-bold leading-[1.3] sm:text-4xl sm:leading-[1.25] lg:text-[50px] lg:leading-[1.2]",
             compact && "wide:max-w-none wide:text-[34px] lg:text-[44px] xl:text-[48px]",
             tone.title,
             e1.className,
@@ -332,7 +336,7 @@ function SlideCopy({
           {b.title}
         </h2>
         {b.subtitle && (
-          <p className={cn("mt-2.5 line-clamp-2 max-w-lg text-[14.5px] leading-7 sm:mt-4 sm:line-clamp-none sm:text-lg", compact && "wide:hidden", tone.text, e2.className)} style={e2.style}>
+          <p className={cn("mt-4 hidden max-w-lg text-lg leading-7 sm:block sm:line-clamp-none sm:text-lg", compact && "wide:hidden", tone.text, e2.className)} style={e2.style}>
             {b.subtitle}
           </p>
         )}
@@ -342,7 +346,7 @@ function SlideCopy({
               href={b.cta_href}
               draggable={false}
               className={cn(
-                "mt-5 inline-flex h-11 items-center gap-2 rounded-xl px-6 text-[15px] font-bold shadow-lg shadow-black/20 transition-transform active:scale-[0.97] sm:mt-7 sm:h-12",
+                "mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[13px] font-bold shadow-lg shadow-black/20 transition-transform active:scale-[0.97] sm:mt-7 sm:h-12 sm:gap-2 sm:rounded-xl sm:px-6 sm:text-[15px]",
                 compact && "wide:mt-0",
                 tone.cta,
               )}
@@ -358,22 +362,17 @@ function SlideCopy({
 }
 
 /**
- * Full-bleed photo slide. The photo is anchored to the bottom so a group photo
- * keeps everyone in frame: on wide screens it fills the slide (only sky/sign
- * is trimmed), on phones it shows whole at 3:2 over a blurred copy of itself.
+ * Full-bleed photo slide with no copy over it: the photo speaks for itself.
+ * It is anchored to the bottom so a group photo keeps everyone in frame (on
+ * phones the slide is 3:2, the photo's own shape, so nothing is cut). The
+ * title stays for screen readers, and the whole slide links to the CTA target.
  */
-function PhotoSlide({ banner: b, first, entering }: { banner: Banner; first: boolean; entering: boolean }) {
-  const tone = themeClasses("dark");
+function PhotoSlide({ banner: b, first }: { banner: Banner; first: boolean }) {
   const src = b.image_url!;
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-ink-950 wide:block">
-      {/* Phone backdrop: a tiny copy, stretched and blurred, fills the space around the 3:2 photo. */}
-      <div aria-hidden className="absolute inset-0 wide:hidden">
-        <Image src={src} alt="" fill sizes="64px" draggable={false} className="scale-125 object-cover opacity-55 blur-2xl" />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/30 via-ink-950/40 to-ink-950/85" />
-      </div>
-
-      <div className="relative aspect-[3/2] w-full shrink-0 [mask-image:linear-gradient(to_bottom,black_97%,transparent)] wide:absolute wide:inset-0 wide:aspect-auto wide:[mask-image:none]">
+    <div className="relative h-full overflow-hidden bg-ink-950">
+      <h2 className="sr-only">{b.title}</h2>
+      <div className="absolute inset-0">
         <Image
           src={src}
           alt=""
@@ -387,20 +386,10 @@ function PhotoSlide({ banner: b, first, entering }: { banner: Banner; first: boo
         />
       </div>
 
-      {/* Wide-screen overlay: a dark band across the top (above the team) carries the copy; a floor keeps the dots legible. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden wide:block">
-        <div className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-ink-950/75 via-ink-950/35 to-transparent" />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_45%_at_100%_0%,rgb(14_16_20/0.6),transparent_70%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink-950/50 to-transparent" />
-      </div>
+      {/* A soft floor keeps the dots legible. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-950/50 to-transparent wide:h-28" />
 
-      <SlideCopy
-        banner={b}
-        tone={tone}
-        entering={entering}
-        compact
-        className="relative z-10 flex flex-1 flex-col justify-center px-5 pb-14 pt-3 sm:px-10 wide:absolute wide:start-0 wide:top-0 wide:block wide:w-[calc(min(62cqw,980px)+var(--edge))] wide:pe-0 wide:ps-(--edge) wide:pt-8 lg:pt-10 [&_h2]:drop-shadow-[0_2px_14px_rgb(0_0_0/0.5)]"
-      />
+      {b.cta_href && <Link href={b.cta_href} draggable={false} aria-label={b.cta_label ?? b.title} className="absolute inset-0 z-10" />}
     </div>
   );
 }
@@ -409,14 +398,14 @@ function PhotoSlide({ banner: b, first, entering }: { banner: Banner; first: boo
 function IllustrationSlide({ banner: b, svg, first, entering }: { banner: Banner; svg?: string | null; first: boolean; entering: boolean }) {
   const t = themeClasses(b.theme);
   return (
-    <div className={cn("relative flex h-full flex-col overflow-hidden wide:grid wide:grid-cols-[1.1fr_1fr] wide:items-center", t.bg)}>
+    <div className={cn("relative grid h-full grid-cols-[1.15fr_1fr] items-center overflow-hidden wide:grid-cols-[1.1fr_1fr]", t.bg)}>
       <div className={cn("pointer-events-none absolute inset-0", t.pattern)} aria-hidden />
-      <SlideCopy banner={b} tone={t} entering={entering} className="relative z-10 px-5 pt-8 sm:px-10 sm:pt-12 wide:py-12 wide:pe-6 wide:ps-(--edge)" />
+      <SlideCopy banner={b} tone={t} entering={entering} className="relative z-10 pb-6 ps-4 pe-1 sm:pb-8 sm:ps-10 wide:py-12 wide:pe-6 wide:ps-(--edge)" />
       {b.image_url && (
-        <div className="relative mb-12 mt-4 min-h-0 flex-1 wide:mb-0 wide:mt-0 wide:h-[78%] wide:me-(--edge)">
+        <div className="relative me-3 h-[70%] sm:me-8 wide:h-[78%] wide:me-(--edge)">
           {svg ? (
             <div
-              className="absolute inset-0 flex items-end justify-center wide:items-center [&>svg]:h-full [&>svg]:w-full wide:[&>svg]:h-auto wide:[&>svg]:max-h-full"
+              className="absolute inset-0 flex items-center justify-center [&>svg]:h-full [&>svg]:w-full wide:[&>svg]:h-auto wide:[&>svg]:max-h-full"
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : (
@@ -429,7 +418,7 @@ function IllustrationSlide({ banner: b, svg, first, entering }: { banner: Banner
               loading={first ? "eager" : "lazy"}
               fetchPriority={first ? "high" : "low"}
               sizes="(min-width: 768px) 45vw, 100vw"
-              className="object-contain object-bottom wide:object-center"
+              className="object-contain"
             />
           )}
         </div>
