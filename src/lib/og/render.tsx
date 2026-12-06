@@ -38,24 +38,31 @@ function fonts() {
 
 const MIME: Record<string, string> = { ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif" };
 
-/** Load an image as a data URI Satori can draw (svg/png/jpeg/gif). Returns null when unusable. */
+/** Formats Satori can't draw; converted to PNG on the fly. */
+const CONVERT = new Set(["image/webp", "image/avif"]);
+
+/**
+ * Load an image as a data URI Satori can draw (svg/png/jpeg/gif). Accepts a
+ * path in public/ or a URL (Supabase storage). Returns null when unusable.
+ */
 export async function ogImage(url: string | null | undefined): Promise<string | null> {
   if (!url) return null;
   try {
+    let buf: Buffer;
+    let type: string;
     if (url.startsWith("/")) {
       const ext = extname(url).toLowerCase();
-      const buf = await readFile(join(process.cwd(), "public", decodeURIComponent(url)));
-      // Satori can't draw WebP: product photos are converted to PNG on the fly.
-      if (ext === ".webp") return `data:image/png;base64,${(await sharp(buf).png().toBuffer()).toString("base64")}`;
-      const mime = MIME[ext];
-      if (!mime) return null;
-      return `data:${mime};base64,${buf.toString("base64")}`;
+      buf = await readFile(join(process.cwd(), "public", decodeURIComponent(url)));
+      type = ext === ".webp" ? "image/webp" : ext === ".avif" ? "image/avif" : (MIME[ext] ?? "");
+    } else {
+      const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) return null;
+      buf = Buffer.from(await res.arrayBuffer());
+      type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
     }
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return null;
-    const type = (res.headers.get("content-type") ?? "").split(";")[0];
-    if (!Object.values(MIME).includes(type)) return null; // webp/avif are not supported by Satori
-    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+    if (CONVERT.has(type)) return `data:image/png;base64,${(await sharp(buf).png().toBuffer()).toString("base64")}`;
+    if (!Object.values(MIME).includes(type)) return null;
+    return `data:${type};base64,${buf.toString("base64")}`;
   } catch {
     return null;
   }

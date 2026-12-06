@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
     "seed:orders": "node --env-file=.env.local scripts/seed.mjs --orders",
+    "images:storage": "node --env-file=.env.local scripts/storage-images.mjs",
     "illustrations": "node scripts/generate-illustrations.mjs",
     "validate:catalog": "node scripts/validate-catalog.mjs",
     "test": "vitest run"
