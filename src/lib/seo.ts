@@ -12,7 +12,12 @@ export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_U
  * Pages without their own card get the root card. Routes that ship an
  * `opengraph-image` file pass `ownImage` — explicit `images` would win over it.
  */
-export const DEFAULT_OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, type: "image/png", alt: "عاشور — اسمنا ضمان | أجهزة كهربائية وأدوات منزلية" };
+export const HOME_TITLE = "عاشور — اسمنا ضمان | أجهزة كهربائية وأدوات منزلية";
+/** Share text for the home page (WhatsApp / Facebook / X): who we are, what we sell, why buy here. */
+export const HOME_DESCRIPTION =
+  "أكتر من 50 سنة بنجهّز بيوت مصر بالأجهزة الكهربائية والأدوات المنزلية من أكبر الماركات: ثلاجات، غسالات، تكييفات، شاشات وباقات جهاز العروسة — والدفع عند الاستلام.";
+
+export const DEFAULT_OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, type: "image/jpeg", alt: "فريق مؤسسة عاشور أمام المعرض — أكتر من 50 سنة بنجهّز بيوت مصر" };
 
 export function pageMeta({
   title,
