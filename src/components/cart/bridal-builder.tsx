@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -54,7 +55,7 @@ export function BridalBuilder({ pkg, items }: { pkg: { slug: string; name: strin
               <li key={i.payload.productId}>
                 <div className={cn("flex h-full gap-3 rounded-card bg-surface p-3 ring-1 transition-colors", on ? "ring-gold-500" : "ring-ink-200/60 opacity-70")}>
                   <Link href={`/product/${i.payload.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-[#f3f1ec]">
-                    <Image src={i.payload.image ?? "/catalog/placeholder.svg"} alt="" fill sizes="96px" className="object-contain p-1.5" />
+                    <Image src={mediaUrl(i.payload.image) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="96px" className="object-contain p-1.5" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="text-xs text-ink-500">{i.category}</p>

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Link from "next/link";
 import { ShoppingBag, Trash2, Truck } from "lucide-react";
 import { QuantityStepper } from "@/components/product/buy-box";
@@ -61,7 +62,7 @@ export function CartView({ shippingFee, freeThreshold }: { shippingFee: number; 
           {lines.map((l) => (
             <li key={l.productId} className="flex gap-3 p-4 sm:gap-4 sm:p-5">
               <Link href={`/product/${l.slug}`} className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f1ec] sm:size-24">
-                <Image src={l.image ?? "/catalog/placeholder.svg"} alt="" fill sizes="96px" className="object-contain p-1.5" />
+                <Image src={mediaUrl(l.image) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="96px" className="object-contain p-1.5" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {l.brand && <p className="text-xs text-gold-700">{l.brand}</p>}

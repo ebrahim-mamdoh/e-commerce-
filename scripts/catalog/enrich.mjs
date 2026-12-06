@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { officialPhotos } from "./photos.mjs";
 import { departments, brands } from "./taxonomy.mjs";
 import { products as rawProducts, attributeLabels } from "./products.mjs";
 
@@ -154,8 +154,8 @@ export function buildProducts() {
       is_best_seller: p.flags.includes("b"),
       is_new: p.flags.includes("n"),
       sort_order: i,
-      // Official manufacturer photo (public/products/<slug>.webp) when we have one; otherwise the drawn illustration.
-      images: existsSync(new URL(`../../public/products/${slug}.webp`, import.meta.url))
+      // Official manufacturer photo when we have one (see photos.mjs); otherwise the drawn illustration.
+      images: officialPhotos.has(slug)
         ? [{ url: `/products/${slug}.webp`, alt: p.name_ar, sort_order: 0 }]
         : [
             { url: `/catalog/${kind}-${finish}.svg`, alt: p.name_ar, sort_order: 0 },

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Link from "next/link";
 import { BadgeCheck, ChevronLeft, Gem, Headset, Quote, ShieldCheck, Store, Truck } from "lucide-react";
 import type { Banner, Brand, BridalPackageWithItems, CategoryNode, Promotion } from "@/lib/types";
@@ -135,7 +136,7 @@ export function BridalCard({ pkg, featured = false }: { pkg: BridalPackageWithIt
         <div className="absolute inset-x-6 bottom-0 flex items-end justify-center gap-1">
           {pkg.items.slice(0, 4).map((it) => (
             <span key={it.product.id} className="relative size-24 shrink-0">
-              <Image src={it.product.images[0]?.url ?? "/catalog/placeholder.svg"} alt="" fill sizes="96px" className="object-contain" />
+              <Image src={mediaUrl(it.product.images[0]?.url) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="96px" className="object-contain" />
             </span>
           ))}
         </div>

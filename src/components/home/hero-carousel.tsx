@@ -25,11 +25,8 @@ const isPhoto = (url: string | null) => Boolean(url) && /\.jpe?g(\?|$)/i.test(ur
  * a clone it snaps (without transition) to the real slide, so the loop never
  * rewinds. Swipe/drag follows the finger, autoplay pauses on hover, focus,
  * drag and when the tab is hidden, and is off under reduced motion.
- *
- * @param firstSvg Inline markup for the first slide's illustration (see
- *   inlineCatalogSvg) so an above-the-fold SVG needs no extra request.
  */
-export function HeroCarousel({ banners, firstSvg }: { banners: Banner[]; firstSvg?: string | null }) {
+export function HeroCarousel({ banners }: { banners: Banner[] }) {
   const count = banners.length;
   const loop = count > 1;
   const [pos, setPos] = useState(loop ? 1 : 0);
@@ -226,7 +223,7 @@ export function HeroCarousel({ banners, firstSvg }: { banners: Banner[]; firstSv
                 {isPhoto(b.image_url) ? (
                   <PhotoSlide banner={b} first={real === 0 && !clone} />
                 ) : (
-                  <IllustrationSlide banner={b} svg={real === 0 && !clone ? firstSvg : null} first={real === 0 && !clone} entering={moved && active} />
+                  <IllustrationSlide banner={b} first={real === 0 && !clone} entering={moved && active} />
                 )}
               </div>
             );
@@ -394,8 +391,8 @@ function PhotoSlide({ banner: b, first }: { banner: Banner; first: boolean }) {
   );
 }
 
-/** Split slide: copy on the start side, catalogue illustration on the end side (below on phones). */
-function IllustrationSlide({ banner: b, svg, first, entering }: { banner: Banner; svg?: string | null; first: boolean; entering: boolean }) {
+/** Split slide: copy on the start side, the illustration or product cut-out on the end side. */
+function IllustrationSlide({ banner: b, first, entering }: { banner: Banner; first: boolean; entering: boolean }) {
   const t = themeClasses(b.theme);
   return (
     <div className={cn("relative grid h-full grid-cols-[1.15fr_1fr] items-center overflow-hidden wide:grid-cols-[1.1fr_1fr]", t.bg)}>
@@ -403,24 +400,17 @@ function IllustrationSlide({ banner: b, svg, first, entering }: { banner: Banner
       <SlideCopy banner={b} tone={t} entering={entering} className="relative z-10 pb-6 ps-4 pe-1 sm:pb-8 sm:ps-10 wide:py-12 wide:pe-6 wide:ps-(--edge)" />
       {b.image_url && (
         <div className="relative me-3 h-[70%] sm:me-8 wide:h-[78%] wide:me-(--edge)">
-          {svg ? (
-            <div
-              className="absolute inset-0 flex items-center justify-center [&>svg]:h-full [&>svg]:w-full wide:[&>svg]:h-auto wide:[&>svg]:max-h-full"
-              dangerouslySetInnerHTML={{ __html: svg }}
-            />
-          ) : (
-            <Image
-              src={b.image_url}
-              alt=""
-              fill
-              draggable={false}
-              preload={first}
-              loading={first ? "eager" : "lazy"}
-              fetchPriority={first ? "high" : "low"}
-              sizes="(min-width: 768px) 45vw, 100vw"
-              className="object-contain"
-            />
-          )}
+          <Image
+            src={b.image_url}
+            alt=""
+            fill
+            draggable={false}
+            preload={first}
+            loading={first ? "eager" : "lazy"}
+            fetchPriority={first ? "high" : "low"}
+            sizes="(min-width: 768px) 45vw, 100vw"
+            className="object-contain"
+          />
         </div>
       )}
     </div>

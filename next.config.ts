@@ -14,13 +14,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
   },
   poweredByHeader: false,
-  // Open Graph image routes read their fonts and catalogue illustrations from disk.
+  // Open Graph image routes read their fonts from disk (images come from Supabase storage).
   outputFileTracingIncludes: {
     "/opengraph-image": ["./src/lib/og/fonts/*.ttf"],
-    // Home page inlines its first hero illustration (src/lib/inline-svg.ts).
-    "/": ["./public/catalog/*.svg"],
-    "/**/opengraph-image": ["./src/lib/og/fonts/*.ttf", "./public/catalog/**"],
-    "/og/**": ["./src/lib/og/fonts/*.ttf", "./public/catalog/**"],
+    "/**/opengraph-image": ["./src/lib/og/fonts/*.ttf"],
+    "/og/**": ["./src/lib/og/fonts/*.ttf"],
   },
   async headers() {
     return [

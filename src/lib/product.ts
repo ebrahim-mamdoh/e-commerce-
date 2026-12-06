@@ -1,7 +1,8 @@
 import type { CartLine, ProductCard } from "@/lib/types";
 import type { SavedProduct } from "@/lib/store";
+import { PLACEHOLDER_IMAGE } from "@/lib/media";
 
-export const PLACEHOLDER_IMAGE = "/catalog/placeholder.svg";
+export { PLACEHOLDER_IMAGE };
 
 export function primaryImage(p: Pick<ProductCard, "images">) {
   return p.images[0]?.url ?? PLACEHOLDER_IMAGE;
