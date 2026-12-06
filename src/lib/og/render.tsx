@@ -68,6 +68,25 @@ export async function ogImage(url: string | null | undefined): Promise<string | 
   }
 }
 
+/**
+ * A photo cropped to exactly w×h (cover) and re-encoded as JPEG, as a data URI.
+ * Keeps the OG payload small whatever the size of the source photo.
+ */
+export async function ogPhoto(url: string | null | undefined, w: number, h: number, position: "centre" | "top" | "bottom" = "centre"): Promise<string | null> {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return null;
+    const out = await sharp(Buffer.from(await res.arrayBuffer()))
+      .resize(w, h, { fit: "cover", position })
+      .jpeg({ quality: 84, mozjpeg: true })
+      .toBuffer();
+    return `data:image/jpeg;base64,${out.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 /** Short Arabic text, laid out right-to-left word by word. */
 function Ar({ text, size, color = "#fff", weight = 700, gap = 0.28 }: { text: string; size: number; color?: string; weight?: 600 | 700; gap?: number }) {
   return (
@@ -114,6 +133,75 @@ export type OgCard = {
   /** Up to 4 images (data URIs). The first is shown large. */
   images?: (string | null)[];
 };
+
+/** Width of the photo in the home card; the text panel takes the rest. */
+export const HOME_PHOTO_WIDTH = 800;
+export const HOME_OG_CONTENT_TYPE = "image/jpeg";
+
+/**
+ * Home / brand card: the team photo from the home carousel on the left, blended
+ * into a dark panel on the right that carries the wordmark, a short headline,
+ * a two-line description and two chips. Served as JPEG: with a photo in it a PNG
+ * weighs over 1 MB, too heavy for WhatsApp to show a preview.
+ * Falls back to the plain card without a photo.
+ */
+export async function renderHomeOg({ photo, eyebrow, title, lines, chips }: { photo: string | null; eyebrow: string; title: string; lines: string[]; chips: string[] }) {
+  if (!photo) {
+    const png = Buffer.from(await (await renderOg({ eyebrow, title, chips })).arrayBuffer());
+    return jpeg(png);
+  }
+  const { width: W, height: H } = OG_SIZE;
+  const card = new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: INK, fontFamily: "Plex", position: "relative" }}>
+        {/* Photo (left) */}
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+        <img src={photo} width={HOME_PHOTO_WIDTH} height={H} style={{ position: "absolute", left: 0, top: 0, objectFit: "cover" }} />
+        {/* Blend the photo into the panel, and a light vignette at the bottom */}
+        <div style={{ position: "absolute", left: HOME_PHOTO_WIDTH - 220, top: 0, width: 222, height: H, display: "flex", background: `linear-gradient(90deg, rgba(22,24,29,0) 0%, rgba(22,24,29,0.6) 50%, ${INK} 100%)` }} />
+        <div style={{ position: "absolute", left: 0, bottom: 0, width: HOME_PHOTO_WIDTH, height: 120, display: "flex", background: "linear-gradient(0deg, rgba(22,24,29,0.45), rgba(22,24,29,0))" }} />
+
+        {/* Text panel (right, RTL) */}
+        <div style={{ position: "absolute", right: 0, top: 0, width: W - HOME_PHOTO_WIDTH + 30, height: H, display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "space-between", padding: "56px 56px 54px 10px", background: `linear-gradient(160deg, rgba(22,24,29,0) 0%, rgba(43,36,24,0.55) 100%)` }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <Wordmark size={50} />
+            <div style={{ marginTop: 4, display: "flex" }}>
+              <Ar text="عاشور — اسمنا ضمان" size={23} color="rgba(255,255,255,0.72)" weight={600} />
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+            <div style={{ display: "flex", width: 56, height: 4, borderRadius: 4, background: GOLD, marginBottom: 22 }} />
+            <Ar text={eyebrow} size={28} color={GOLD} weight={600} />
+            <div style={{ display: "flex", marginTop: 8 }}>
+              <Ar text={title} size={52} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", marginTop: 14 }}>
+              {lines.map((l, i) => (
+                <Ar key={i} text={l} size={24} color="rgba(255,255,255,0.78)" weight={600} gap={0.3} />
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "row-reverse", gap: 10 }}>
+            {chips.slice(0, 2).map((c, i) => (
+              <div key={i} style={{ display: "flex", border: `1.5px solid rgba(216,184,120,0.6)`, background: "rgba(216,184,120,0.08)", borderRadius: 999, padding: "6px 18px" }}>
+                <Ar text={c} size={21} color="#fff" weight={600} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    ),
+    { ...OG_SIZE, fonts: await fonts() },
+  );
+  return jpeg(Buffer.from(await card.arrayBuffer()));
+}
+
+async function jpeg(png: Buffer) {
+  const out = await sharp(png).jpeg({ quality: 82, mozjpeg: true, chromaSubsampling: "4:4:4" }).toBuffer();
+  return new Response(new Uint8Array(out), { headers: { "Content-Type": HOME_OG_CONTENT_TYPE } });
+}
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n);
 

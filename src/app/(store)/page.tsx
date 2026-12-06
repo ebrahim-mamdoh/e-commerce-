@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FaqSection } from "@/components/ui/faq";
 import { storeFaqs } from "@/lib/faqs";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { DEFAULT_OG_IMAGE, HOME_DESCRIPTION, HOME_TITLE, SITE_NAME } from "@/lib/seo";
 import { BrandRail, BridalTeaser, CategoryGrid, FestivalBlock, PromoBanners, Testimonials, TrustStrip } from "@/components/home/blocks";
 import { Newsletter } from "@/components/home/newsletter";
 import { ProductRail } from "@/components/product/product-rail";
@@ -22,17 +22,18 @@ import { discountPercent } from "@/lib/utils";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  description: HOME_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
     locale: "ar_EG",
-    siteName: "عاشور — اسمنا ضمان",
-    title: "عاشور — اسمنا ضمان | أجهزة كهربائية وأدوات منزلية",
-    description: "أكتر من 50 سنة في تجارة الأجهزة الكهربائية والأدوات المنزلية. ثلاجات، غسالات، بوتاجازات، تكييفات، شاشات وباقات جهاز العروسة — والدفع عند الاستلام.",
+    siteName: SITE_NAME,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
 };
 
 /** Round-robin across subcategories so a department rail isn't one product type. */
