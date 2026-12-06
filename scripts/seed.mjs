@@ -8,6 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 import { departments, brands } from "./catalog/taxonomy.mjs";
 import { buildProducts } from "./catalog/enrich.mjs";
 import { bridalPackages, banners, promotions, coupons, homepageSections, contentPages } from "./catalog/content.mjs";
+import { moveImagesToStorage } from "./storage-images.mjs";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -168,6 +169,12 @@ async function main() {
   must(await sb.from("coupons").upsert(coupons.map((c) => ({ ...c, is_active: true, is_demo: true })), { onConflict: "code" }), "coupons");
   must(await sb.from("content_pages").upsert(contentPages.map((c) => ({ ...c, is_published: true })), { onConflict: "slug" }), "content");
   console.log(`✓ coupons ${coupons.length}, content pages ${contentPages.length}`);
+
+  // ---- Images: everything the store shows is served from Supabase storage ------------------------
+  // Runs before the demo orders so their item snapshots copy the bucket URLs.
+  const moved = await moveImagesToStorage(sb, { supabaseUrl: url, apply: true, log: () => {} });
+  console.log(`✓ images in Supabase storage: ${moved.uploaded} uploaded, ${moved.rows} row(s) pointed at the bucket`);
+  if (moved.missing.length) console.warn(`⚠ ${moved.missing.length} image path(s) not found locally or in the bucket`);
 
   if (args.has("--orders")) await seedOrders(built, productId);
   console.log("Done.");

@@ -79,10 +79,13 @@
 }
 
 @layer base {
-  /* Official product photos (public/products, white background) melt into whatever
-     tinted surface they sit on — cards, gallery, cart rows — instead of showing a white box. */
+  /* Official product photos (white background; public/products, or static/products in the
+     Supabase media bucket) melt into whatever tinted surface they sit on — cards, gallery,
+     cart rows — instead of showing a white box. */
   img[src^="/products/"],
-  img[src*="url=%2Fproducts%2F"] {
+  img[src*="url=%2Fproducts%2F"],
+  img[src*="/media/static/products/"],
+  img[src*="%2Fmedia%2Fstatic%2Fproducts%2F"] {
     mix-blend-mode: multiply;
   }
   html {
