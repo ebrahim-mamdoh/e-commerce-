@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mediaUrl } from "@/lib/media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,7 +63,7 @@ export default async function AdminOrder({ params }: PageProps<"/admin/orders/[i
               {items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 px-5 py-3">
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f3f1ec]">
-                    {it.image_url && <Image src={it.image_url} alt="" fill sizes="56px" className="object-contain p-1" />}
+                    {it.image_url && <Image src={mediaUrl(it.image_url)!} alt="" fill sizes="56px" className="object-contain p-1" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     {it.product_id ? (

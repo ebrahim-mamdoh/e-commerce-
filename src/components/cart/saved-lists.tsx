@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Link from "next/link";
 import { GitCompareArrows, Heart, ShoppingCart, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -30,7 +31,7 @@ export function WishlistView() {
             <X className="size-4" />
           </button>
           <Link href={`/product/${i.slug}`} className="relative aspect-square bg-[#f3f1ec]">
-            <Image src={i.image ?? "/catalog/placeholder.svg"} alt="" fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-contain p-3" />
+            <Image src={mediaUrl(i.image) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-contain p-3" />
           </Link>
           <div className="flex flex-1 flex-col gap-1 p-3">
             {i.brand && <p className="text-xs text-gold-700">{i.brand}</p>}
@@ -97,7 +98,7 @@ export function CompareView({ specs, labels }: { specs: CompareRow[]; labels: st
                       <X className="size-3.5" />
                     </button>
                     <Link href={`/product/${i.slug}`} className="relative size-28 overflow-hidden rounded-xl bg-[#f3f1ec]">
-                      <Image src={i.image ?? "/catalog/placeholder.svg"} alt="" fill sizes="112px" className="object-contain p-2" />
+                      <Image src={mediaUrl(i.image) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="112px" className="object-contain p-2" />
                     </Link>
                     <Link href={`/product/${i.slug}`} className="line-clamp-2 font-semibold text-ink-900 hover:underline">
                       {i.name}

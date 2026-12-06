@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -58,7 +59,7 @@ export default async function OrderDetailPage({ params }: PageProps<"/account/or
           {order.items.map((i) => (
             <li key={i.id} className="flex items-center gap-3 py-3">
               <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f3f1ec]">
-                <Image src={i.image_url ?? "/catalog/placeholder.svg"} alt="" fill sizes="56px" className="object-contain p-1" />
+                <Image src={mediaUrl(i.image_url) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="56px" className="object-contain p-1" />
               </span>
               <span className="flex-1 text-sm">
                 {i.product_name}

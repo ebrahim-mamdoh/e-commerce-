@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -267,7 +268,7 @@ export function CheckoutForm({
             {lines.map((l) => (
               <li key={l.productId} className="flex items-center gap-3">
                 <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f3f1ec]">
-                  <Image src={l.image ?? "/catalog/placeholder.svg"} alt="" fill sizes="56px" className="object-contain p-1" />
+                  <Image src={mediaUrl(l.image) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="56px" className="object-contain p-1" />
                   <span className="num absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-ink-900 text-[11px] text-white">{l.quantity}</span>
                 </span>
                 <span className="line-clamp-2 flex-1 text-sm text-ink-800">{l.name}</span>

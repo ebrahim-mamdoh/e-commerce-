@@ -1,12 +1,13 @@
 "use client";
 import Image from "next/image";
+import { PLACEHOLDER_IMAGE } from "@/lib/media";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function Gallery({ images, name, badge }: { images: { url: string; alt: string | null }[]; name: string; badge?: React.ReactNode }) {
   const [active, setActive] = useState(0);
   const touch = useRef<number | null>(null);
-  const list = images.length ? images : [{ url: "/catalog/placeholder.svg", alt: name }];
+  const list = images.length ? images : [{ url: PLACEHOLDER_IMAGE, alt: name }];
   const go = (i: number) => setActive(((i % list.length) + list.length) % list.length);
 
   return (

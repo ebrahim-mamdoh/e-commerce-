@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { mediaUrl, PLACEHOLDER_IMAGE } from "@/lib/media";
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import { CircleCheck, Info } from "lucide-react";
@@ -61,7 +62,7 @@ export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
             {order.lines.map((l) => (
               <li key={l.name} className="flex items-center gap-3">
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-[#f3f1ec]">
-                  <Image src={l.image ?? "/catalog/placeholder.svg"} alt="" fill sizes="48px" className="object-contain p-1" />
+                  <Image src={mediaUrl(l.image) ?? PLACEHOLDER_IMAGE} alt="" fill sizes="48px" className="object-contain p-1" />
                 </span>
                 <span className="flex-1 text-sm">
                   {l.name} <span className="num text-ink-400">× {l.quantity}</span>
